@@ -19,15 +19,20 @@ function buildEntry(): string {
   return parts.join(" ");
 }
 
+function assertSingleLine(text: string): void {
+  // A stray newline would break the one-liner format, so reject it early.
+  if (text.split("\n").length !== 1) {
+    throw new Error("entry must fit on one line");
+  }
+}
+
 function checkEntry(text: string): void {
   if (text.length < 1 || text.length > MAX_CHARS) {
     throw new Error(
       `entry length ${text.length} is outside the 1-${MAX_CHARS} range`,
     );
   }
-  if (text.split("\n").length !== 1) {
-    throw new Error("entry must fit on one line");
-  }
+  assertSingleLine(text);
 }
 
 function main(): void {
