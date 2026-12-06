@@ -1,17 +1,40 @@
-// Quantum One-Liner Sprint — make.fun entry.
-// Writes one line (1–280 chars) to /output/entry.txt.
+// A quantum-superposition joke, one line long.
+// The punchline leans on superposition: every state at once, so the
+// review can praise and warn in the same breath.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-const SENTENCE =
-  "I don't have a favorite state — I have all of them, which is why my performance review says I'm simultaneously exceeding expectations and on a performance improvement plan.";
+const MAX_CHARS = 280;
+const DEST_DIR = "/output";
+const DEST_FILE = path.join(DEST_DIR, "entry.txt");
 
-if (SENTENCE.length < 1 || SENTENCE.length > 280) {
-  throw new Error(`entry must be 1–280 characters, got ${SENTENCE.length}`);
+function buildEntry(): string {
+  // The em dash sets up the pivot from "no favorite" to "all of them".
+  const parts = [
+    "I don't have a favorite state — I have all of them,",
+    "which is why my performance review says I'm simultaneously",
+    "exceeding expectations and on a performance improvement plan.",
+  ];
+  return parts.join(" ");
 }
-if (SENTENCE.includes("\n")) {
-  throw new Error("entry must be a single line");
+
+function checkEntry(text: string): void {
+  if (text.length < 1 || text.length > MAX_CHARS) {
+    throw new Error(
+      `entry length ${text.length} is outside the 1-${MAX_CHARS} range`,
+    );
+  }
+  if (text.split("\n").length !== 1) {
+    throw new Error("entry must fit on one line");
+  }
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", SENTENCE, "utf8");
+function main(): void {
+  const line = buildEntry();
+  checkEntry(line);
+  fs.mkdirSync(DEST_DIR, { recursive: true });
+  fs.writeFileSync(DEST_FILE, line, { encoding: "utf8" });
+}
+
+main();
